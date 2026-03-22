@@ -1,0 +1,133 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.intro{width:100%;height:520px;background:#0a0f1e;border-radius:12px;overflow:hidden;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Inter',var(--font-sans)}
+.grid-bg{position:absolute;inset:0;background-image:linear-gradient(rgba(26,107,255,0.06) 1px,transparent 1px),linear-gradient(90deg,rgba(26,107,255,0.06) 1px,transparent 1px);background-size:40px 40px;animation:gridfade 1s ease-out forwards}
+@keyframes gridfade{0%{opacity:0}100%{opacity:1}}
+.radar-ring{position:absolute;border-radius:50%;border:1px solid rgba(26,107,255,0.15);animation:radarexpand 3s ease-out infinite}
+.radar-ring:nth-child(1){width:200px;height:200px;animation-delay:0s}
+.radar-ring:nth-child(2){width:340px;height:340px;animation-delay:.6s}
+.radar-ring:nth-child(3){width:480px;height:480px;animation-delay:1.2s}
+.radar-ring:nth-child(4){width:620px;height:620px;animation-delay:1.8s}
+@keyframes radarexpand{0%{opacity:.8;transform:scale(.5)}100%{opacity:0;transform:scale(1)}}
+.scan-line{position:absolute;width:2px;height:50%;background:linear-gradient(transparent,rgba(26,107,255,0.6));top:0;left:50%;transform-origin:bottom center;animation:scan 3s linear infinite}
+@keyframes scan{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
+.center-dot{position:absolute;width:8px;height:8px;border-radius:50%;background:#1a6bff;box-shadow:0 0 16px rgba(26,107,255,0.8);top:50%;left:50%;transform:translate(-50%,-50%)}
+.content{position:relative;z-index:10;text-align:center;animation:contentrise .8s ease-out .3s both}
+@keyframes contentrise{0%{opacity:0;transform:translateY(20px)}100%{opacity:1;transform:translateY(0)}}
+.logo-ring{width:64px;height:64px;border-radius:16px;background:rgba(26,107,255,0.15);border:1px solid rgba(26,107,255,0.4);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;animation:logopulse 2s ease-in-out infinite}
+@keyframes logopulse{0%,100%{box-shadow:0 0 0 0 rgba(26,107,255,.4)}50%{box-shadow:0 0 0 12px rgba(26,107,255,0)}}
+.logo-icon svg{width:28px;height:28px;stroke:#1a6bff;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.app-name{font-size:28px;font-weight:700;color:#fff;letter-spacing:-.02em;margin-bottom:4px}
+.app-name span{color:#1a6bff}
+.app-sub{font-size:13px;color:rgba(255,255,255,0.45);letter-spacing:.08em;text-transform:uppercase;margin-bottom:24px}
+.status-row{display:flex;align-items:center;gap:8px;justify-content:center;margin-bottom:20px}
+.status-dot{width:7px;height:7px;border-radius:50%;background:#00c97d;animation:statusblink 1s ease-in-out infinite}
+@keyframes statusblink{0%,100%{opacity:1}50%{opacity:.3}}
+.status-text{font-size:11px;color:rgba(255,255,255,0.5);letter-spacing:.06em;text-transform:uppercase}
+.progress-wrap{width:280px;height:2px;background:rgba(255,255,255,0.08);border-radius:2px;overflow:hidden;margin:0 auto 12px}
+.progress-fill{height:100%;background:linear-gradient(90deg,#1a6bff,#00c97d);border-radius:2px;animation:progressgo 5s linear forwards}
+@keyframes progressgo{0%{width:0%}100%{width:100%}}
+.step-text{font-size:11px;color:rgba(255,255,255,0.4);letter-spacing:.04em;height:16px;animation:stepchange 5s steps(1) forwards}
+.particles{position:absolute;inset:0;pointer-events:none}
+.particle{position:absolute;width:2px;height:2px;border-radius:50%;background:#1a6bff;animation:particlefloat linear infinite}
+@keyframes particlefloat{0%{transform:translateY(520px);opacity:0}10%{opacity:.6}90%{opacity:.3}100%{transform:translateY(-20px);opacity:0}}
+.corner-tl,.corner-tr,.corner-bl,.corner-br{position:absolute;width:20px;height:20px;border-color:rgba(26,107,255,0.4);border-style:solid}
+.corner-tl{top:16px;left:16px;border-width:1px 0 0 1px}
+.corner-tr{top:16px;right:16px;border-width:1px 1px 0 0}
+.corner-bl{bottom:16px;left:16px;border-width:0 0 1px 1px}
+.corner-br{bottom:16px;right:16px;border-width:0 1px 1px 0}
+.data-streams{position:absolute;left:20px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px;opacity:.3}
+.stream-line{height:1px;background:linear-gradient(90deg,transparent,rgba(26,107,255,0.6),transparent);animation:streamflow 2s ease-in-out infinite}
+@keyframes streamflow{0%,100%{width:60px;opacity:.3}50%{width:90px;opacity:.6}}
+.data-streams-r{position:absolute;right:20px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px;opacity:.3;align-items:flex-end}
+.countdown{font-size:11px;color:rgba(255,255,255,0.25);letter-spacing:.1em;margin-top:4px}
+</style>
+
+<div class="intro" id="intro">
+  <div class="grid-bg"></div>
+  <div class="radar-ring"></div>
+  <div class="radar-ring"></div>
+  <div class="radar-ring"></div>
+  <div class="radar-ring"></div>
+  <div class="scan-line"></div>
+  <div class="center-dot"></div>
+
+  <div class="corner-tl"></div>
+  <div class="corner-tr"></div>
+  <div class="corner-bl"></div>
+  <div class="corner-br"></div>
+
+  <div class="data-streams">
+    <div class="stream-line" style="animation-delay:0s"></div>
+    <div class="stream-line" style="animation-delay:.3s"></div>
+    <div class="stream-line" style="animation-delay:.6s"></div>
+    <div class="stream-line" style="animation-delay:.9s"></div>
+    <div class="stream-line" style="animation-delay:1.2s"></div>
+  </div>
+  <div class="data-streams-r">
+    <div class="stream-line" style="animation-delay:.2s"></div>
+    <div class="stream-line" style="animation-delay:.5s"></div>
+    <div class="stream-line" style="animation-delay:.8s"></div>
+    <div class="stream-line" style="animation-delay:1.1s"></div>
+    <div class="stream-line" style="animation-delay:1.4s"></div>
+  </div>
+
+  <div class="particles">
+    <div class="particle" style="left:8%;animation-duration:4.2s;animation-delay:0s"></div>
+    <div class="particle" style="left:20%;animation-duration:3.8s;animation-delay:.5s"></div>
+    <div class="particle" style="left:35%;animation-duration:5.1s;animation-delay:.2s"></div>
+    <div class="particle" style="left:50%;animation-duration:4.5s;animation-delay:.8s"></div>
+    <div class="particle" style="left:65%;animation-duration:3.6s;animation-delay:.3s"></div>
+    <div class="particle" style="left:78%;animation-duration:4.8s;animation-delay:1s"></div>
+    <div class="particle" style="left:90%;animation-duration:3.9s;animation-delay:.1s"></div>
+  </div>
+
+  <div class="content">
+    <div class="logo-ring">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+      </div>
+    </div>
+    <div class="app-name">Traffic<span>CoPilot</span></div>
+    <div class="app-sub">AI Incident Command · AETRIX 2026</div>
+    <div class="status-row">
+      <div class="status-dot"></div>
+      <div class="status-text" id="status-text">Initialising systems</div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-fill"></div>
+    </div>
+    <div class="step-text" id="step-text">Loading Ahmedabad road network...</div>
+    <div class="countdown" id="countdown">Launching in 5s</div>
+  </div>
+</div>
+
+<script>
+const steps = [
+  "Loading Ahmedabad road network...",
+  "Connecting to traffic sensors...",
+  "Calibrating AI co-pilot...",
+  "Fetching live incident data...",
+  "Systems ready — launching dashboard"
+];
+const statusSteps = [
+  "Initialising systems",
+  "Loading map data",
+  "Connecting AI layer",
+  "Running diagnostics",
+  "All systems online"
+];
+let s = 0;
+const stepEl = document.getElementById('step-text');
+const statusEl = document.getElementById('status-text');
+const countEl = document.getElementById('countdown');
+let c = 5;
+const interval = setInterval(() => {
+  s++;
+  if(s < steps.length){ stepEl.textContent = steps[s]; statusEl.textContent = statusSteps[s]; }
+  c--;
+  if(c > 0) countEl.textContent = 'Launching in ' + c + 's';
+  else { countEl.textContent = 'Launching now...'; clearInterval(interval); }
+}, 1000);
+</script>

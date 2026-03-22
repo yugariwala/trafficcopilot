@@ -1,0 +1,349 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.w{width:100%;height:580px;background:#04080f;border-radius:14px;overflow:hidden;position:relative;font-family:'Inter',sans-serif}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+.overlay{position:absolute;inset:0;z-index:8;pointer-events:none}
+.vignette{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 40%,rgba(4,8,15,.85) 100%)}
+.top-hud{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;padding:16px 20px;z-index:20}
+.hud-left{display:flex;flex-direction:column;gap:3px}
+.hud-chip{display:inline-flex;align-items:center;gap:5px;background:rgba(255,100,0,.08);border:1px solid rgba(255,100,0,.2);border-radius:4px;padding:3px 8px}
+.hud-chip-text{font-size:8px;letter-spacing:.12em;color:rgba(255,100,0,.7);font-weight:600}
+.hud-title{font-size:9px;color:rgba(255,255,255,.15);letter-spacing:.1em;font-family:monospace}
+.hud-right{text-align:right;display:flex;flex-direction:column;gap:3px;align-items:flex-end}
+.live-badge{display:inline-flex;align-items:center;gap:4px;background:rgba(255,60,60,.1);border:1px solid rgba(255,60,60,.25);border-radius:4px;padding:3px 8px}
+.live-dot{width:5px;height:5px;border-radius:50%;background:#ff3c3c;animation:livepulse 1s ease-in-out infinite}
+@keyframes livepulse{0%,100%{opacity:1}50%{opacity:.2}}
+.live-text{font-size:8px;letter-spacing:.12em;color:rgba(255,60,60,.8);font-weight:600}
+.hud-coord{font-size:8px;color:rgba(255,255,255,.12);letter-spacing:.08em;font-family:monospace}
+.center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:15}
+.content-wrap{text-align:center;display:flex;flex-direction:column;align-items:center}
+.icon-stack{position:relative;width:90px;height:90px;margin:0 auto 22px}
+.icon-ring-outer{position:absolute;inset:0;border-radius:50%;border:1px solid rgba(255,100,0,.2);animation:ringrot 8s linear infinite}
+.icon-ring-mid{position:absolute;inset:10px;border-radius:50%;border:1px dashed rgba(255,140,0,.25);animation:ringrot 5s linear infinite reverse}
+.icon-box{position:absolute;inset:22px;border-radius:14px;background:rgba(255,100,0,.08);border:1px solid rgba(255,100,0,.3);display:flex;align-items:center;justify-content:center;animation:iconpulse 2s ease-in-out infinite}
+@keyframes ringrot{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+@keyframes iconpulse{0%,100%{box-shadow:0 0 0 0 rgba(255,100,0,.2)}50%{box-shadow:0 0 0 12px rgba(255,100,0,0)}}
+.icon-svg{width:22px;height:22px;stroke:#ff6400;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.brand-row{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.brand-line{width:32px;height:1px;background:linear-gradient(90deg,transparent,rgba(255,100,0,.4))}
+.brand-line-r{background:linear-gradient(90deg,rgba(255,100,0,.4),transparent)}
+.brand-text{font-size:30px;font-weight:700;color:#fff;letter-spacing:-.02em;line-height:1}
+.brand-accent{color:#ff6400}
+.brand-sub{font-size:9px;color:rgba(255,255,255,.25);letter-spacing:.14em;margin-bottom:26px}
+.status-pill{display:inline-flex;align-items:center;gap:6px;background:rgba(255,100,0,.07);border:1px solid rgba(255,100,0,.2);border-radius:20px;padding:5px 14px;margin-bottom:16px}
+.spulse{width:5px;height:5px;border-radius:50%;background:#ff6400;animation:livepulse 1.1s ease-in-out infinite}
+.stext{font-size:9px;color:rgba(255,160,60,.8);letter-spacing:.09em}
+.bar-wrap{width:300px;height:1.5px;background:rgba(255,255,255,.06);border-radius:2px;overflow:hidden;margin-bottom:10px}
+.bar-fill{height:100%;background:linear-gradient(90deg,#ff6400,#ffaa00,#ff3c3c);transition:width .9s linear;width:0%}
+.step-text{font-size:10px;color:rgba(255,255,255,.22);letter-spacing:.04em;height:14px}
+.cd-text{font-size:9px;color:rgba(255,100,0,.25);letter-spacing:.12em;margin-top:8px}
+.skip-btn{position:absolute;bottom:20px;right:20px;background:transparent;border:1px solid rgba(255,255,255,.08);border-radius:6px;padding:5px 12px;font-size:9px;color:rgba(255,255,255,.18);cursor:pointer;letter-spacing:.1em;z-index:20}
+.skip-btn:hover{border-color:rgba(255,100,0,.3);color:rgba(255,160,60,.6)}
+.corner{position:absolute;width:16px;height:16px;border-color:rgba(255,100,0,.3);border-style:solid}
+.c-tl{top:14px;left:14px;border-width:1px 0 0 1px}
+.c-tr{top:14px;right:14px;border-width:1px 1px 0 0}
+.c-bl{bottom:14px;left:14px;border-width:0 0 1px 1px}
+.c-br{bottom:14px;right:14px;border-width:0 1px 1px 0}
+</style>
+<div class="w" id="iw">
+  <canvas id="cv"></canvas>
+  <div class="vignette"></div>
+  <div class="corner c-tl"></div><div class="corner c-tr"></div>
+  <div class="corner c-bl"></div><div class="corner c-br"></div>
+  <div class="top-hud">
+    <div class="hud-left">
+      <div class="hud-chip"><div class="hud-chip-text">TRAFFICCOPILOT</div></div>
+      <div class="hud-title">AHMEDABAD INCIDENT COMMAND · AETRIX 2026</div>
+    </div>
+    <div class="hud-right">
+      <div class="live-badge"><div class="live-dot"></div><div class="live-text">SYSTEM BOOT</div></div>
+      <div class="hud-coord" id="hcoord">23.0469°N  72.5521°E</div>
+    </div>
+  </div>
+  <div class="center">
+    <div class="content-wrap" id="cw" style="opacity:0;transform:translateY(22px);transition:opacity .9s ease,transform .9s ease">
+      <div class="icon-stack">
+        <div class="icon-ring-outer"></div>
+        <div class="icon-ring-mid"></div>
+        <div class="icon-box">
+          <svg class="icon-svg" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+        </div>
+      </div>
+      <div class="brand-row">
+        <div class="brand-line"></div>
+        <div class="brand-text">Traffic<span class="brand-accent">CoPilot</span></div>
+        <div class="brand-line brand-line-r"></div>
+      </div>
+      <div class="brand-sub">AI INCIDENT COMMAND · PDEU GUJARAT · AETRIX 2026</div>
+      <div class="status-pill"><div class="spulse"></div><div class="stext" id="stxt">INITIALISING SYSTEMS</div></div>
+      <div class="bar-wrap"><div class="bar-fill" id="bf"></div></div>
+      <div class="step-text" id="smsg">Connecting to Ahmedabad road network...</div>
+      <div class="cd-text" id="cdt">LAUNCHING IN 5s</div>
+    </div>
+  </div>
+  <button class="skip-btn" id="sk">ENTER NOW</button>
+</div>
+<script>
+const iw=document.getElementById('iw');
+const cv=document.getElementById('cv');
+const ctx=cv.getContext('2d');
+let W,H,tick=0,done=false;
+const resize=()=>{W=cv.width=iw.offsetWidth;H=cv.height=iw.offsetHeight};
+resize();
+
+const rand=(a,b)=>Math.random()*(b-a)+a;
+const lerp=(a,b,t)=>a+(b-a)*t;
+
+// City buildings
+const buildings=[];
+for(let i=0;i<60;i++){
+  const bw=rand(12,40);
+  buildings.push({x:rand(0,1),w:bw,h:rand(0.04,0.22),color:rand(0,1)<.3?'rgba(255,100,0,':'rgba(255,160,60,'});
+}
+
+// Road network
+const roads=[
+  {x1:.1,y1:.5,x2:.9,y2:.5},{x1:.5,y1:.1,x2:.5,y2:.9},
+  {x1:.15,y1:.2,x2:.85,y2:.75},{x1:.2,y1:.8,x2:.8,y2:.25},
+  {x1:.0,y1:.35,x2:1,y2:.62},{x1:.3,y1:.0,x2:.7,y2:1},
+];
+
+// Incident nodes
+const nodes=[
+  {x:.52,y:.44,r:9,c:'#ff3c3c',label:'INCIDENT',rings:true,t:0,delay:50},
+  {x:.38,y:.56,r:5,c:'#ff8c00',label:'SIG-A',t:0,delay:65},
+  {x:.61,y:.57,r:5,c:'#ff8c00',label:'SIG-B',t:0,delay:78},
+  {x:.44,y:.33,r:4,c:'#ffcc00',label:'CCTV',t:0,delay:90},
+  {x:.64,y:.36,r:4,c:'#ffcc00',label:'CCTV',t:0,delay:100},
+  {x:.34,y:.68,r:5,c:'#00e5a0',label:'SAFE',t:0,delay:112},
+];
+
+// Particles
+const parts=[];
+for(let i=0;i<120;i++){
+  parts.push({x:rand(0,W||600),y:rand(0,H||580),vx:rand(-.15,.15),vy:rand(-.4,-.08),a:rand(.06,.3),s:rand(.5,2.2),c:rand(0,1)<.6?[255,100,0]:[255,200,60]});
+}
+
+// Data streams
+const streams=[];
+for(let i=0;i<6;i++){
+  streams.push({x:rand(0,1),y:rand(0,1),len:rand(40,120),angle:rand(-0.3,.3)+Math.PI/2,speed:rand(.003,.008),a:rand(.15,.4),c:rand(0,1)<.5?[255,100,0]:[255,180,50]});
+}
+
+function drawBg(){
+  const grd=ctx.createLinearGradient(0,0,0,H);
+  grd.addColorStop(0,'#04080f');
+  grd.addColorStop(.5,'#080c14');
+  grd.addColorStop(1,'#060410');
+  ctx.fillStyle=grd;
+  ctx.fillRect(0,0,W,H);
+}
+
+function drawCityscape(){
+  buildings.forEach(b=>{
+    const x=b.x*W;
+    const bh=b.h*H;
+    const by=H-bh;
+    const alpha=.06+Math.sin(tick*.02+b.x*10)*.02;
+    ctx.fillStyle=b.color+alpha+')';
+    ctx.fillRect(x,by,b.w,bh);
+    // window lights
+    for(let wy=by+4;wy<H-4;wy+=8){
+      for(let wx=x+2;wx<x+b.w-2;wx+=6){
+        if(Math.random()<.003) continue;
+        const won=Math.sin(tick*.01+wx*wy)>.6;
+        if(won){
+          ctx.fillStyle='rgba(255,200,100,0.08)';
+          ctx.fillRect(wx,wy,3,4);
+        }
+      }
+    }
+  });
+}
+
+function drawHorizonGlow(){
+  const grd=ctx.createLinearGradient(0,H*.6,0,H);
+  grd.addColorStop(0,'rgba(255,80,0,0.04)');
+  grd.addColorStop(.5,'rgba(255,60,0,0.08)');
+  grd.addColorStop(1,'rgba(255,40,0,0.03)');
+  ctx.fillStyle=grd;
+  ctx.fillRect(0,H*.55,W,H*.45);
+  // orange horizon line
+  ctx.save();
+  ctx.strokeStyle='rgba(255,100,0,0.12)';
+  ctx.lineWidth=1;
+  ctx.beginPath();
+  ctx.moveTo(0,H*.72);ctx.lineTo(W,H*.68);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawRoads(){
+  roads.forEach(r=>{
+    ctx.save();
+    ctx.strokeStyle='rgba(255,140,0,0.06)';
+    ctx.lineWidth=1.5;
+    ctx.beginPath();
+    ctx.moveTo(r.x1*W,r.y1*H);
+    ctx.lineTo(r.x2*W,r.y2*H);
+    ctx.stroke();
+    ctx.restore();
+  });
+}
+
+function drawStreams(){
+  streams.forEach(s=>{
+    s.y-=s.speed;
+    if(s.y<-0.1){s.y=1.1;s.x=rand(0,1);}
+    const x=s.x*W,y=s.y*H;
+    const ex=x+Math.cos(s.angle)*s.len;
+    const ey=y+Math.sin(s.angle)*s.len;
+    const grd=ctx.createLinearGradient(x,y,ex,ey);
+    grd.addColorStop(0,`rgba(${s.c[0]},${s.c[1]},${s.c[2]},0)`);
+    grd.addColorStop(.5,`rgba(${s.c[0]},${s.c[1]},${s.c[2]},${s.a})`);
+    grd.addColorStop(1,`rgba(${s.c[0]},${s.c[1]},${s.c[2]},0)`);
+    ctx.save();
+    ctx.strokeStyle=grd;
+    ctx.lineWidth=.8;
+    ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(ex,ey);ctx.stroke();
+    ctx.restore();
+  });
+}
+
+function drawParticles(){
+  parts.forEach(p=>{
+    p.x+=p.vx;p.y+=p.vy;
+    if(p.y<-5){p.y=H+5;p.x=rand(0,W);}
+    if(p.x<0)p.x=W;if(p.x>W)p.x=0;
+    ctx.save();
+    ctx.fillStyle=`rgba(${p.c[0]},${p.c[1]},${p.c[2]},${p.a})`;
+    ctx.beginPath();ctx.arc(p.x,p.y,p.s,0,Math.PI*2);ctx.fill();
+    ctx.restore();
+  });
+}
+
+function drawIncidentGlow(){
+  const ix=.52*W,iy=.44*H;
+  const grd=ctx.createRadialGradient(ix,iy,0,ix,iy,W*.28);
+  grd.addColorStop(0,'rgba(255,60,0,0.07)');
+  grd.addColorStop(.4,'rgba(255,80,0,0.04)');
+  grd.addColorStop(1,'rgba(255,60,0,0)');
+  ctx.fillStyle=grd;
+  ctx.fillRect(0,0,W,H);
+}
+
+function drawConnectors(){
+  if(tick<70)return;
+  const alpha=Math.min((tick-70)/40,.2);
+  const inc=nodes[0];
+  nodes.slice(1).forEach(n=>{
+    const progress=Math.min((tick-70)/60,1);
+    const x1=inc.x*W,y1=inc.y*H;
+    const x2=n.x*W,y2=n.y*H;
+    const cx=(x1+x2)/2+(y2-y1)*.15;
+    const cy=(y1+y2)/2-(x2-x1)*.15;
+    ctx.save();
+    ctx.strokeStyle=`rgba(255,120,0,${alpha})`;
+    ctx.lineWidth=.6;
+    ctx.setLineDash([2,8]);
+    ctx.lineDashOffset=-tick*.4;
+    ctx.beginPath();
+    ctx.moveTo(x1,y1);
+    ctx.quadraticCurveTo(cx,cy,x1+(x2-x1)*progress,y1+(y2-y1)*progress);
+    ctx.stroke();
+    ctx.restore();
+  });
+}
+
+function drawNodes(){
+  if(tick<40)return;
+  nodes.forEach((n,i)=>{
+    const t=Math.max(0,Math.min((tick-n.delay)/18,1));
+    if(t<=0)return;
+    const ease=1-Math.pow(1-t,3);
+    const x=n.x*W,y=n.y*H;
+    ctx.save();
+    ctx.globalAlpha=ease;
+    if(n.rings){
+      [18,28,40].forEach((r,ri)=>{
+        const ringA=.15-.04*ri+Math.sin(tick*.06+ri*1.2)*.05;
+        ctx.strokeStyle=`rgba(255,60,0,${ringA})`;
+        ctx.lineWidth=.8;
+        ctx.beginPath();ctx.arc(x,y,n.r+r+Math.sin(tick*.04)*2,0,Math.PI*2);ctx.stroke();
+      });
+    }
+    ctx.fillStyle=n.c;
+    ctx.shadowColor=n.c;
+    ctx.shadowBlur=n.r*4;
+    ctx.beginPath();ctx.arc(x,y,n.r*ease,0,Math.PI*2);ctx.fill();
+    ctx.shadowBlur=0;
+    ctx.fillStyle=n.c;
+    ctx.globalAlpha=ease*.6;
+    ctx.font='500 7px Inter,sans-serif';
+    ctx.textAlign='center';
+    ctx.fillText(n.label,x,y-n.r-5);
+    ctx.restore();
+  });
+}
+
+function drawScanLine(){
+  const y=(tick%300)/300*H;
+  ctx.save();
+  ctx.strokeStyle=`rgba(255,100,0,0.18)`;
+  ctx.lineWidth=1;
+  const grd=ctx.createLinearGradient(0,0,W,0);
+  grd.addColorStop(0,'rgba(255,100,0,0)');
+  grd.addColorStop(.5,'rgba(255,100,0,0.18)');
+  grd.addColorStop(1,'rgba(255,100,0,0)');
+  ctx.strokeStyle=grd;
+  ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();
+  ctx.restore();
+}
+
+function frame(){
+  tick++;
+  drawBg();
+  drawCityscape();
+  drawHorizonGlow();
+  drawRoads();
+  drawStreams();
+  drawIncidentGlow();
+  drawConnectors();
+  drawParticles();
+  drawNodes();
+  drawScanLine();
+  if(!done)requestAnimationFrame(frame);
+}
+frame();
+
+setTimeout(()=>{
+  const cw=document.getElementById('cw');
+  cw.style.opacity='1';cw.style.transform='translateY(0)';
+},350);
+
+const steps=["Connecting to Ahmedabad road network...","Activating traffic sensor feeds...","Calibrating AI signal engine...","Loading incident response protocols...","All systems armed — entering command center"];
+const statuses=["INITIALISING SYSTEMS","LOADING SENSORS","ARMING AI LAYER","RUNNING DIAGNOSTICS","SYSTEMS ARMED"];
+let si=0,cd=5;
+const bf=document.getElementById('bf');
+const smsg=document.getElementById('smsg');
+const stxt=document.getElementById('stxt');
+const cdt=document.getElementById('cdt');
+
+const iv=setInterval(()=>{
+  cd--;si=Math.min(si+1,steps.length-1);
+  bf.style.width=(((5-cd)/5)*100)+'%';
+  smsg.textContent=steps[si];
+  stxt.textContent=statuses[si];
+  cdt.textContent=cd>0?'LAUNCHING IN '+cd+'s':'LAUNCHING NOW...';
+  if(cd<=0)clearInterval(iv);
+},1000);
+
+function launch(){
+  if(done)return;done=true;
+  iw.style.transition='opacity .55s ease';
+  iw.style.opacity='0';
+}
+setTimeout(launch,5500);
+document.getElementById('sk').onclick=launch;
+</script>

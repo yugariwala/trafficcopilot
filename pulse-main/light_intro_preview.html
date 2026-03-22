@@ -1,0 +1,322 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.w{width:100%;height:580px;background:#f0f4ff;border-radius:14px;overflow:hidden;position:relative;font-family:'Inter',sans-serif}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+.vignette{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 45%,rgba(224,231,255,0.6) 100%);pointer-events:none;z-index:8}
+.corner{position:absolute;width:18px;height:18px;border-color:rgba(99,102,241,.3);border-style:solid}
+.c-tl{top:14px;left:14px;border-width:1.5px 0 0 1.5px}
+.c-tr{top:14px;right:14px;border-width:1.5px 1.5px 0 0}
+.c-bl{bottom:14px;left:14px;border-width:0 0 1.5px 1.5px}
+.c-br{bottom:14px;right:14px;border-width:0 1.5px 1.5px 0}
+.top-hud{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;padding:16px 20px;z-index:20}
+.chip{display:inline-flex;align-items:center;gap:5px;background:rgba(99,102,241,.08);border:1px solid rgba(99,102,241,.2);border-radius:20px;padding:4px 10px}
+.chip-text{font-size:9px;letter-spacing:.1em;color:rgba(99,102,241,.8);font-weight:600}
+.hud-sub{font-size:8px;color:rgba(100,116,139,.45);letter-spacing:.07em;margin-top:3px}
+.live-badge{display:inline-flex;align-items:center;gap:4px;background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.2);border-radius:20px;padding:4px 10px}
+.ldot{width:5px;height:5px;border-radius:50%;background:#10b981;animation:ldot 1.2s ease-in-out infinite}
+@keyframes ldot{0%,100%{opacity:1}50%{opacity:.15}}
+.ltext{font-size:8px;letter-spacing:.1em;color:rgba(16,185,129,.8);font-weight:600}
+.hud-coord{font-size:8px;color:rgba(100,116,139,.4);letter-spacing:.07em;margin-top:3px;text-align:right}
+.center{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:15}
+.cw{text-align:center;display:flex;flex-direction:column;align-items:center}
+.icon-wrap{position:relative;width:90px;height:90px;margin:0 auto 22px}
+.ring-a{position:absolute;inset:0;border-radius:50%;border:1.5px solid rgba(99,102,241,.2);animation:rota 9s linear infinite}
+.ring-b{position:absolute;inset:9px;border-radius:50%;border:1px dashed rgba(139,92,246,.25);animation:rotb 5s linear infinite reverse}
+.ring-c{position:absolute;inset:19px;border-radius:50%;border:1px solid rgba(99,102,241,.12);animation:rota 13s linear infinite reverse}
+@keyframes rota{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+@keyframes rotb{from{transform:rotate(0)}to{transform:rotate(-360deg)}}
+.icon-box{position:absolute;inset:27px;border-radius:14px;background:rgba(99,102,241,.07);border:1.5px solid rgba(99,102,241,.22);display:flex;align-items:center;justify-content:center;animation:ib 2.5s ease-in-out infinite}
+@keyframes ib{0%,100%{box-shadow:0 0 0 0 rgba(99,102,241,.15)}50%{box-shadow:0 0 0 12px rgba(99,102,241,0)}}
+.brand{font-size:32px;font-weight:700;letter-spacing:-.025em;line-height:1;margin-bottom:5px;color:#1e293b}
+.ba{background:linear-gradient(135deg,#6366f1,#8b5cf6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.tagline{font-size:9px;color:rgba(100,116,139,.5);letter-spacing:.13em;margin-bottom:26px}
+.spill{display:inline-flex;align-items:center;gap:7px;background:rgba(99,102,241,.06);border:1px solid rgba(99,102,241,.15);border-radius:20px;padding:6px 16px;margin-bottom:18px}
+.sdot{width:6px;height:6px;border-radius:50%;background:#6366f1;animation:ldot 1.1s ease-in-out infinite}
+.stxt{font-size:9px;color:rgba(99,102,241,.75);letter-spacing:.09em;font-weight:500}
+.btrack{width:300px;height:3px;background:rgba(99,102,241,.1);border-radius:3px;overflow:hidden;margin-bottom:10px}
+.bfill{height:100%;border-radius:3px;background:linear-gradient(90deg,#6366f1,#8b5cf6,#1a6bff);transition:width .9s linear;width:0%}
+.smsg{font-size:10px;color:rgba(100,116,139,.5);letter-spacing:.04em;height:14px}
+.cd{font-size:9px;color:rgba(99,102,241,.3);letter-spacing:.12em;margin-top:8px}
+.skip{position:absolute;bottom:20px;right:20px;background:rgba(99,102,241,.05);border:1px solid rgba(99,102,241,.15);border-radius:8px;padding:6px 14px;font-size:9px;color:rgba(99,102,241,.4);cursor:pointer;letter-spacing:.09em;z-index:20}
+.skip:hover{background:rgba(99,102,241,.1);color:rgba(99,102,241,.7)}
+.brand-line{width:32px;height:1px;background:linear-gradient(90deg,transparent,rgba(99,102,241,.35))}
+.brand-line-r{background:linear-gradient(90deg,rgba(99,102,241,.35),transparent)}
+.brand-row{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+</style>
+<div class="w" id="iw">
+  <canvas id="cv"></canvas>
+  <div class="vignette"></div>
+  <div class="corner c-tl"></div><div class="corner c-tr"></div>
+  <div class="corner c-bl"></div><div class="corner c-br"></div>
+  <div class="top-hud">
+    <div>
+      <div class="chip"><div class="chip-text">TRAFFICCOPILOT</div></div>
+      <div class="hud-sub">AHMEDABAD INCIDENT COMMAND · AETRIX 2026 · PDEU</div>
+    </div>
+    <div style="text-align:right">
+      <div class="live-badge"><div class="ldot"></div><div class="ltext" id="sb">SYSTEM BOOT</div></div>
+      <div class="hud-coord">23.0469°N &nbsp; 72.5521°E</div>
+    </div>
+  </div>
+  <div class="center">
+    <div class="cw" id="cw" style="opacity:0;transform:translateY(20px);transition:opacity .9s,transform .9s">
+      <div class="icon-wrap">
+        <div class="ring-a"></div><div class="ring-b"></div><div class="ring-c"></div>
+        <div class="icon-box">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <defs><linearGradient id="ig" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#6366f1"/><stop offset="100%" stop-color="#8b5cf6"/></linearGradient></defs>
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke="url(#ig)"/><polyline points="9 12 11 14 15 10" stroke="url(#ig)"/>
+          </svg>
+        </div>
+      </div>
+      <div class="brand-row">
+        <div class="brand-line"></div>
+        <div class="brand">Traffic<span class="ba">CoPilot</span></div>
+        <div class="brand-line brand-line-r"></div>
+      </div>
+      <div class="tagline">AI INCIDENT COMMAND · PDEU GUJARAT · AETRIX 2026</div>
+      <div class="spill"><div class="sdot"></div><div class="stxt" id="stxt">INITIALISING SYSTEMS</div></div>
+      <div class="btrack"><div class="bfill" id="bf"></div></div>
+      <div class="smsg" id="sm">Connecting to Ahmedabad road network...</div>
+      <div class="cd" id="cd">LAUNCHING IN 5s</div>
+    </div>
+  </div>
+  <button class="skip" id="sk">ENTER NOW</button>
+</div>
+<script>
+const iw=document.getElementById('iw');
+const cv=document.getElementById('cv');
+const ctx=cv.getContext('2d');
+let W,H,tick=0,done=false;
+const resize=()=>{W=cv.width=iw.offsetWidth;H=cv.height=iw.offsetHeight};
+resize();
+const rand=(a,b)=>Math.random()*(b-a)+a;
+
+const blobs=[
+  {x:.15,y:.2,r:.28,c:[99,102,241],ph:0,sp:.004,dx:.0005,dy:.0003},
+  {x:.8,y:.15,r:.22,c:[139,92,246],ph:1.2,sp:.005,dx:-.0004,dy:.0004},
+  {x:.9,y:.7,r:.26,c:[96,165,250],ph:.8,sp:.003,dx:-.0003,dy:-.0003},
+  {x:.1,y:.8,r:.24,c:[52,211,153],ph:2,sp:.006,dx:.0006,dy:-.0004},
+  {x:.5,y:.9,r:.2,c:[167,139,250],ph:.4,sp:.004,dx:-.0002,dy:-.0005},
+  {x:.75,y:.45,r:.18,c:[251,191,36],ph:1.6,sp:.005,dx:.0004,dy:.0003},
+  {x:.25,y:.5,r:.2,c:[244,114,182],ph:2.4,sp:.003,dx:-.0005,dy:.0002},
+];
+
+const buildings=[];
+for(let i=0;i<50;i++){
+  buildings.push({x:rand(0,1),w:rand(10,38),h:rand(.03,.18),light:rand(0,1)<.35});
+}
+
+const roads=[
+  {x1:.1,y1:.5,x2:.9,y2:.5},{x1:.5,y1:.1,x2:.5,y2:.9},
+  {x1:.15,y1:.2,x2:.85,y2:.75},{x1:.2,y1:.8,x2:.8,y2:.25},
+  {x1:.0,y1:.35,x2:1,y2:.62},{x1:.3,y1:.0,x2:.7,y2:1}
+];
+
+const nodes=[
+  {x:.52,y:.44,r:9,c:[239,68,68],label:'INCIDENT',rings:true,delay:50},
+  {x:.37,y:.56,r:6,c:[99,102,241],label:'SIG-A',delay:65},
+  {x:.62,y:.57,r:6,c:[99,102,241],label:'SIG-B',delay:78},
+  {x:.44,y:.33,r:5,c:[26,107,255],label:'CCTV',delay:90},
+  {x:.64,y:.36,r:5,c:[26,107,255],label:'CCTV',delay:100},
+  {x:.34,y:.68,r:6,c:[16,185,129],label:'SAFE',delay:112},
+];
+
+const streams=[];
+for(let i=0;i<8;i++){
+  const cs=[[99,102,241],[139,92,246],[96,165,250],[52,211,153],[167,139,250],[26,107,255]];
+  const c=cs[Math.floor(rand(0,cs.length))];
+  streams.push({x:rand(0,1),y:rand(0,1.2),len:rand(50,120),sp:rand(.002,.005),a:rand(.12,.25),c});
+}
+
+const dots=[];
+for(let i=0;i<80;i++){
+  const cs=[[99,102,241],[139,92,246],[96,165,250],[52,211,153],[251,191,36],[244,114,182],[26,107,255]];
+  const c=cs[Math.floor(rand(0,cs.length))];
+  dots.push({x:rand(0,1),y:rand(0,1),vx:rand(-.0003,.0003),vy:rand(-.0005,.0005),r:rand(.8,2.2),a:rand(.15,.45),c,ph:rand(0,Math.PI*2)});
+}
+
+function drawBg(){
+  const g=ctx.createLinearGradient(0,0,W,H);
+  g.addColorStop(0,'#eef2ff');
+  g.addColorStop(.5,'#f0f4ff');
+  g.addColorStop(1,'#f5f0ff');
+  ctx.fillStyle=g;
+  ctx.fillRect(0,0,W,H);
+}
+
+function drawBlobs(){
+  blobs.forEach(b=>{
+    b.ph+=b.sp; b.x+=b.dx; b.y+=b.dy;
+    if(b.x<0||b.x>1)b.dx*=-1;
+    if(b.y<0||b.y>1)b.dy*=-1;
+    const cx=b.x*W,cy=b.y*H;
+    const r=b.r*Math.min(W,H)*(1+Math.sin(b.ph)*.07);
+    const gr=ctx.createRadialGradient(cx,cy,0,cx,cy,r);
+    gr.addColorStop(0,`rgba(${b.c[0]},${b.c[1]},${b.c[2]},0.1)`);
+    gr.addColorStop(.5,`rgba(${b.c[0]},${b.c[1]},${b.c[2]},0.05)`);
+    gr.addColorStop(1,`rgba(${b.c[0]},${b.c[1]},${b.c[2]},0)`);
+    ctx.fillStyle=gr; ctx.fillRect(0,0,W,H);
+  });
+}
+
+function drawGrid(){
+  for(let i=0;i<14;i++){
+    const a=.03+Math.sin(tick*.008+i*.5)*.015;
+    ctx.save();ctx.strokeStyle=`rgba(99,102,241,${a})`;ctx.lineWidth=.5;
+    ctx.beginPath();ctx.moveTo(i/13*W,0);ctx.lineTo(i/13*W,H);ctx.stroke();ctx.restore();
+  }
+  for(let i=0;i<9;i++){
+    const a=.025+Math.sin(tick*.008+i*.7)*.012;
+    ctx.save();ctx.strokeStyle=`rgba(99,102,241,${a})`;ctx.lineWidth=.5;
+    ctx.beginPath();ctx.moveTo(0,i/8*H);ctx.lineTo(W,i/8*H);ctx.stroke();ctx.restore();
+  }
+}
+
+function drawBuildings(){
+  buildings.forEach(b=>{
+    const bx=b.x*W, bh=b.h*H, by=H-bh;
+    const al=.05+Math.sin(tick*.015+b.x*8)*.02;
+    ctx.fillStyle=`rgba(99,102,241,${al})`;
+    ctx.fillRect(bx,by,b.w,bh);
+    for(let wy=by+4;wy<H-4;wy+=8){
+      for(let wx=bx+2;wx<bx+b.w-2;wx+=5){
+        if(Math.sin(tick*.008+wx*wy*.0001)>.7){
+          ctx.fillStyle='rgba(99,102,241,0.07)';
+          ctx.fillRect(wx,wy,2,3);
+        }
+      }
+    }
+  });
+}
+
+function drawHorizon(){
+  const g=ctx.createLinearGradient(0,H*.62,0,H);
+  g.addColorStop(0,'rgba(99,102,241,0.03)');
+  g.addColorStop(.5,'rgba(139,92,246,0.06)');
+  g.addColorStop(1,'rgba(99,102,241,0.02)');
+  ctx.fillStyle=g; ctx.fillRect(0,H*.58,W,H*.42);
+  ctx.save();ctx.strokeStyle='rgba(99,102,241,0.1)';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(0,H*.73);ctx.lineTo(W,H*.69);ctx.stroke();ctx.restore();
+}
+
+function drawRoads(){
+  roads.forEach(r=>{
+    ctx.save();ctx.strokeStyle='rgba(99,102,241,0.06)';ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.moveTo(r.x1*W,r.y1*H);ctx.lineTo(r.x2*W,r.y2*H);ctx.stroke();ctx.restore();
+  });
+}
+
+function drawStreams(){
+  streams.forEach(s=>{
+    s.y-=s.sp; if(s.y<-.2){s.y=1.2;s.x=rand(0,1);}
+    const x=s.x*W,y=s.y*H,ey=y-s.len;
+    const g=ctx.createLinearGradient(x,y,x,ey);
+    g.addColorStop(0,`rgba(${s.c[0]},${s.c[1]},${s.c[2]},0)`);
+    g.addColorStop(.5,`rgba(${s.c[0]},${s.c[1]},${s.c[2]},${s.a})`);
+    g.addColorStop(1,`rgba(${s.c[0]},${s.c[1]},${s.c[2]},0)`);
+    ctx.save();ctx.strokeStyle=g;ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,ey);ctx.stroke();ctx.restore();
+  });
+}
+
+function drawDots(){
+  dots.forEach(d=>{
+    d.ph+=.018;d.x+=d.vx;d.y+=d.vy;
+    if(d.x<0)d.x=1;if(d.x>1)d.x=0;if(d.y<0)d.y=1;if(d.y>1)d.y=0;
+    const a=d.a*(.7+Math.sin(d.ph)*.3);
+    ctx.save();ctx.fillStyle=`rgba(${d.c[0]},${d.c[1]},${d.c[2]},${a})`;
+    ctx.beginPath();ctx.arc(d.x*W,d.y*H,d.r,0,Math.PI*2);ctx.fill();ctx.restore();
+  });
+}
+
+function drawIncidentGlow(){
+  const cx=.52*W,cy=.44*H;
+  const g=ctx.createRadialGradient(cx,cy,0,cx,cy,W*.25);
+  g.addColorStop(0,'rgba(99,102,241,0.06)');
+  g.addColorStop(.4,'rgba(139,92,246,0.03)');
+  g.addColorStop(1,'rgba(99,102,241,0)');
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+}
+
+function drawConnectors(){
+  if(tick<70)return;
+  const fa=Math.min((tick-70)/40,.22);
+  const inc=nodes[0];
+  nodes.slice(1).forEach(n=>{
+    const prog=Math.min((tick-70)/55,1);
+    const x1=inc.x*W,y1=inc.y*H,x2=n.x*W,y2=n.y*H;
+    const cpx=(x1+x2)/2+(y2-y1)*.12,cpy=(y1+y2)/2-(x2-x1)*.12;
+    ctx.save();ctx.strokeStyle=`rgba(99,102,241,${fa})`;ctx.lineWidth=.8;
+    ctx.setLineDash([3,7]);ctx.lineDashOffset=-tick*.35;
+    ctx.beginPath();ctx.moveTo(x1,y1);
+    ctx.quadraticCurveTo(cpx,cpy,x1+(x2-x1)*prog,y1+(y2-y1)*prog);
+    ctx.stroke();ctx.restore();
+  });
+}
+
+function drawNodes(){
+  if(tick<40)return;
+  nodes.forEach((n,i)=>{
+    const t=Math.max(0,Math.min((tick-n.delay)/18,1));
+    if(t<=0)return;
+    const ease=1-Math.pow(1-t,3);
+    const x=n.x*W,y=n.y*H;
+    ctx.save();ctx.globalAlpha=ease;
+    if(n.rings){
+      [16,26,38].forEach((rr,ri)=>{
+        const ra=.12-.03*ri+Math.sin(tick*.05+ri*1.3)*.04;
+        ctx.strokeStyle=`rgba(${n.c[0]},${n.c[1]},${n.c[2]},${ra})`;
+        ctx.lineWidth=1;ctx.beginPath();ctx.arc(x,y,n.r+rr+Math.sin(tick*.04)*2,0,Math.PI*2);ctx.stroke();
+      });
+    }
+    const gg=ctx.createRadialGradient(x,y,0,x,y,n.r*3);
+    gg.addColorStop(0,`rgba(${n.c[0]},${n.c[1]},${n.c[2]},0.18)`);
+    gg.addColorStop(1,`rgba(${n.c[0]},${n.c[1]},${n.c[2]},0)`);
+    ctx.fillStyle=gg;ctx.beginPath();ctx.arc(x,y,n.r*3,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle=`rgba(${n.c[0]},${n.c[1]},${n.c[2]},0.9)`;
+    ctx.shadowColor=`rgba(${n.c[0]},${n.c[1]},${n.c[2]},0.4)`;
+    ctx.shadowBlur=n.r*3;
+    ctx.beginPath();ctx.arc(x,y,n.r*ease,0,Math.PI*2);ctx.fill();
+    ctx.shadowBlur=0;ctx.globalAlpha=ease*.7;
+    ctx.fillStyle=`rgb(${n.c[0]},${n.c[1]},${n.c[2]})`;
+    ctx.font='600 7px Inter,sans-serif';ctx.textAlign='center';
+    ctx.fillText(n.label,x,y-n.r-6);
+    ctx.restore();
+  });
+}
+
+function drawScanLine(){
+  const y=(tick%280)/280*H;
+  const g=ctx.createLinearGradient(0,0,W,0);
+  g.addColorStop(0,'rgba(99,102,241,0)');g.addColorStop(.5,'rgba(99,102,241,0.08)');g.addColorStop(1,'rgba(99,102,241,0)');
+  ctx.save();ctx.strokeStyle=g;ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();ctx.restore();
+}
+
+function frame(){
+  tick++;
+  drawBg();drawBlobs();drawGrid();drawBuildings();drawHorizon();drawRoads();
+  drawStreams();drawDots();drawIncidentGlow();drawConnectors();drawNodes();drawScanLine();
+  if(!done)requestAnimationFrame(frame);
+}
+frame();
+setTimeout(()=>{const c=document.getElementById('cw');c.style.opacity='1';c.style.transform='translateY(0)'},350);
+
+const steps=["Connecting to Ahmedabad road network...","Activating traffic sensor feeds...","Calibrating AI signal engine...","Loading incident response protocols...","All systems ready — entering command center"];
+const statuses=["INITIALISING SYSTEMS","LOADING SENSORS","ARMING AI LAYER","RUNNING DIAGNOSTICS","SYSTEMS READY"];
+let si=0,cd=5;
+const iv=setInterval(()=>{
+  cd--;si=Math.min(si+1,steps.length-1);
+  document.getElementById('bf').style.width=(((5-cd)/5)*100)+'%';
+  document.getElementById('sm').textContent=steps[si];
+  document.getElementById('stxt').textContent=statuses[si];
+  document.getElementById('sb').textContent=statuses[si];
+  document.getElementById('cd').textContent=cd>0?'LAUNCHING IN '+cd+'s':'LAUNCHING NOW...';
+  if(cd<=0)clearInterval(iv);
+},1000);
+function launch(){if(done)return;done=true;iw.style.transition='opacity .55s';iw.style.opacity='0';}
+setTimeout(launch,5500);
+document.getElementById('sk').onclick=launch;
+</script>

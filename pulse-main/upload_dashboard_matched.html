@@ -1,0 +1,393 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.w{width:100%;height:620px;font-family:'Inter',sans-serif;position:relative;overflow:hidden;background:#0a0f1e}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+.ui{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column}
+
+/* TOP NAV - exact dashboard match */
+.topnav{background:rgba(255,255,255,0.92);backdrop-filter:blur(12px);border-bottom:1px solid rgba(255,255,255,0.6);padding:8px 14px;display:flex;align-items:center;gap:10px;flex-shrink:0}
+.logo-wrap{display:flex;align-items:center;gap:7px;flex-shrink:0}
+.logo-icon{width:30px;height:30px;border-radius:8px;background:#1a6bff;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(26,107,255,0.4)}
+.logo-icon svg{width:14px;height:14px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.logo-text{font-size:13px;font-weight:600;color:#1a1f36;letter-spacing:-.01em}
+.logo-sub{font-size:9px;color:#8892b0}
+.breadcrumb{display:flex;align-items:center;gap:6px;font-size:11px;color:#8892b0;margin-left:4px}
+.breadcrumb svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2}
+.breadcrumb-active{color:#1a6bff;font-weight:500}
+.topnav-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.time-text{font-size:10px;color:#8892b0;text-align:right;line-height:1.4}
+.bell-wrap{position:relative}
+.bell-btn{width:28px;height:28px;border-radius:7px;background:rgba(240,244,255,0.8);display:flex;align-items:center;justify-content:center;cursor:pointer;border:1px solid rgba(180,200,240,0.4)}
+.bell-btn svg{width:12px;height:12px;stroke:#4a5568;fill:none;stroke-width:2}
+.bell-badge{position:absolute;top:-3px;right:-3px;width:13px;height:13px;border-radius:50%;background:#1a6bff;color:#fff;font-size:7px;display:flex;align-items:center;justify-content:center;font-weight:600}
+.user-info{display:flex;align-items:center;gap:6px;font-size:10px;color:#4a5568}
+.avatar{width:26px;height:26px;border-radius:50%;background:#e0e7ff;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:600;color:#4338ca;border:2px solid #fff}
+
+/* MAIN LAYOUT */
+.body{flex:1;display:grid;grid-template-columns:260px 1fr 280px;overflow:hidden;position:relative}
+
+/* LEFT SIDEBAR - same glass as dashboard */
+.left-sidebar{background:rgba(255,255,255,0.72);backdrop-filter:blur(20px);border-right:1px solid rgba(255,255,255,0.5);padding:14px 12px;display:flex;flex-direction:column;gap:10px;overflow-y:auto}
+.sidebar-section{font-size:10px;font-weight:600;color:#1a1f36;letter-spacing:.03em;margin-bottom:6px}
+.glass-card{background:rgba(255,255,255,0.85);border:1px solid rgba(255,255,255,0.7);border-radius:12px;padding:12px 14px;box-shadow:0 2px 12px rgba(26,107,255,0.06)}
+.field-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:0.5px solid rgba(0,0,0,0.05);font-size:11px}
+.field-row:last-child{border:none}
+.field-key{color:#8892b0;font-size:10px}
+.field-val{color:#1a1f36;font-weight:500;font-size:11px}
+.badge-red{background:#fee2e2;color:#dc2626;font-size:9px;font-weight:600;padding:2px 7px;border-radius:20px}
+.badge-green{background:#dcfce7;color:#16a34a;font-size:9px;font-weight:600;padding:2px 7px;border-radius:20px}
+.badge-amber{background:#fef9c3;color:#854d0e;font-size:9px;font-weight:600;padding:2px 7px;border-radius:20px}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:4px}
+.stat-mini{background:rgba(240,244,255,0.8);border-radius:8px;padding:8px;text-align:center}
+.stat-mini-num{font-size:18px;font-weight:600;line-height:1}
+.stat-mini-lbl{font-size:9px;color:#8892b0;margin-top:2px}
+.progress-wrap{margin-top:6px}
+.progress-label{display:flex;justify-content:space-between;font-size:9px;color:#8892b0;margin-bottom:4px}
+.progress-bar{height:4px;background:#e5e7eb;border-radius:2px;overflow:hidden}
+.progress-fill{height:100%;border-radius:2px}
+
+/* CENTER - satellite map with overlay card */
+.center{position:relative;overflow:hidden;background:#1a2035}
+.map-bg{width:100%;height:100%;background:linear-gradient(145deg,#1a2035 0%,#141828 50%,#1a2035 100%);position:relative}
+.map-texture{position:absolute;inset:0;opacity:.2;background:repeating-linear-gradient(0deg,transparent,transparent 30px,rgba(26,107,255,.05) 30px,rgba(26,107,255,.05) 31px),repeating-linear-gradient(90deg,transparent,transparent 30px,rgba(26,107,255,.05) 30px,rgba(26,107,255,.05) 31px)}
+.map-road-h{position:absolute;background:rgba(255,255,255,0.12);border-radius:2px}
+.map-road-v{position:absolute;background:rgba(255,255,255,0.12);border-radius:2px}
+/* Floating upload card over map */
+.map-overlay-card{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:380px;background:rgba(255,255,255,0.92);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,0.8);border-radius:20px;padding:24px 24px 20px;box-shadow:0 8px 40px rgba(0,0,0,0.25),0 2px 8px rgba(26,107,255,0.15)}
+.card-header{display:flex;align-items:center;gap:10px;margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid rgba(0,0,0,0.06)}
+.card-logo{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#1a6bff,#6366f1);display:flex;align-items:center;justify-content:center;box-shadow:0 3px 12px rgba(26,107,255,0.35);animation:logoglw 2.5s ease-in-out infinite}
+@keyframes logoglw{0%,100%{box-shadow:0 3px 12px rgba(26,107,255,0.35)}50%{box-shadow:0 3px 20px rgba(26,107,255,0.55)}}
+.card-logo svg{width:16px;height:16px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.card-title-wrap{flex:1}
+.card-title{font-size:14px;font-weight:600;color:#1a1f36;letter-spacing:-.01em}
+.card-subtitle{font-size:10px;color:#8892b0;margin-top:1px}
+.ai-pill{display:inline-flex;align-items:center;gap:4px;background:rgba(26,107,255,.08);border:1px solid rgba(26,107,255,.2);border-radius:20px;padding:3px 8px;font-size:9px;color:rgba(26,107,255,.8);font-weight:500}
+.ai-pill-dot{width:4px;height:4px;border-radius:50%;background:#1a6bff;animation:adot 1.1s ease-in-out infinite}
+@keyframes adot{0%,100%{opacity:1}50%{opacity:.2}}
+
+/* DROPZONE */
+.dz{border:2px dashed rgba(26,107,255,0.25);border-radius:14px;padding:20px 16px;text-align:center;cursor:pointer;position:relative;background:rgba(26,107,255,0.02);transition:all .2s;margin-bottom:12px}
+.dz:hover,.dz.drag{border-color:rgba(26,107,255,0.6);background:rgba(26,107,255,0.05);transform:scale(1.01)}
+.dzc{position:absolute;width:10px;height:10px;border-color:rgba(26,107,255,0.4);border-style:solid}
+.dzc.tl{top:7px;left:7px;border-width:1.5px 0 0 1.5px}
+.dzc.tr{top:7px;right:7px;border-width:1.5px 1.5px 0 0}
+.dzc.bl{bottom:7px;left:7px;border-width:0 0 1.5px 1.5px}
+.dzc.br{bottom:7px;right:7px;border-width:0 1.5px 1.5px 0}
+.dz-ico{width:36px;height:36px;margin:0 auto 8px;background:rgba(26,107,255,0.08);border-radius:10px;display:flex;align-items:center;justify-content:center}
+.dz-ico svg{width:18px;height:18px;stroke:#1a6bff;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.dz-t{font-size:12px;font-weight:600;color:#1a1f36;margin-bottom:2px}
+.dz-s{font-size:10px;color:#8892b0}
+.fmt-row{display:flex;gap:4px;justify-content:center;margin-top:6px}
+.fmt{font-size:8px;font-weight:700;letter-spacing:.07em;padding:2px 6px;border-radius:4px}
+
+/* ANALYZE BUTTON */
+.abtn{width:100%;height:42px;border-radius:12px;border:none;font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;margin-bottom:12px;position:relative;overflow:hidden;transition:all .2s}
+.abtn.off{background:rgba(26,107,255,0.1);color:rgba(26,107,255,0.4);cursor:not-allowed}
+.abtn.on{background:linear-gradient(135deg,#1a6bff,#6366f1);color:#fff;box-shadow:0 4px 20px rgba(26,107,255,0.35)}
+.abtn.on:hover{box-shadow:0 6px 28px rgba(26,107,255,0.5);transform:translateY(-1px)}
+.abtn svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.shim{position:absolute;top:0;left:-60%;width:55%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.2),transparent);animation:shim 2s ease-in-out infinite}
+@keyframes shim{0%{left:-60%}100%{left:140%}}
+
+/* MANUAL SECTION */
+.divider-row{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.div-line{flex:1;height:1px;background:rgba(0,0,0,0.07)}
+.div-t{font-size:9px;color:#8892b0;letter-spacing:.05em}
+.sev-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:10px}
+.sev{border-radius:8px;border:1.5px solid rgba(0,0,0,0.08);background:rgba(240,244,255,0.5);padding:6px 4px;text-align:center;cursor:pointer;transition:all .15s}
+.sev:hover{border-color:rgba(26,107,255,0.3)}
+.sev.active{border-width:2px}
+.sev-d{width:5px;height:5px;border-radius:50%;margin:0 auto 3px}
+.sev-n{font-size:8px;font-weight:700;letter-spacing:.03em}
+.sev-s{font-size:7px;color:#8892b0}
+.inputs-row{display:flex;gap:6px;margin-bottom:10px}
+.sel-wrap,.inp-wrap{flex:1;position:relative}
+.sel,input{width:100%;height:34px;border-radius:8px;border:1px solid rgba(0,0,0,0.1);background:rgba(255,255,255,0.7);font-size:11px;color:#1a1f36;outline:none;transition:border .15s}
+.sel{padding:0 24px 0 8px;appearance:none;cursor:pointer}
+.inp-wrap input{padding:0 8px 0 26px}
+input::placeholder{color:#8892b0}
+.sel:focus,input:focus{border-color:#1a6bff;box-shadow:0 0 0 3px rgba(26,107,255,0.1)}
+.arr{position:absolute;right:7px;top:50%;transform:translateY(-50%);pointer-events:none}
+.arr svg{width:10px;height:10px;stroke:#8892b0;fill:none;stroke-width:2}
+.map-ico{position:absolute;left:8px;top:50%;transform:translateY(-50%)}
+.map-ico svg{width:11px;height:11px;stroke:#1a6bff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.proceed-btn{width:100%;height:34px;border-radius:8px;border:1.5px solid rgba(26,107,255,0.2);background:transparent;font-size:11px;font-weight:500;color:rgba(26,107,255,0.7);cursor:pointer;transition:all .2s}
+.proceed-btn:hover{background:rgba(26,107,255,0.06);border-color:rgba(26,107,255,0.4);color:rgba(26,107,255,0.9)}
+
+/* LOAD STATE */
+.load-state{display:none;flex-direction:column;align-items:center;gap:8px}
+.load-ring{width:30px;height:30px;border-radius:50%;border:2px solid rgba(26,107,255,0.15);border-top-color:#1a6bff;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.load-title{font-size:12px;font-weight:600;color:#1a1f36}
+.load-bar{width:100%;height:2px;background:rgba(26,107,255,0.12);border-radius:2px;overflow:hidden}
+.load-fill{height:100%;background:linear-gradient(90deg,#1a6bff,#6366f1);transition:width .8s ease;width:0%}
+.load-step{display:flex;align-items:center;gap:6px;font-size:10px;padding:3px 0}
+.ls-ico{width:13px;height:13px;border-radius:50%;border:1.5px solid rgba(26,107,255,0.2);flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.ls-ico.on{border-color:#1a6bff;background:rgba(26,107,255,0.1)}
+.ls-ico.done{border-color:#16a34a;background:#dcfce7}
+
+/* MAP OVERLAYS */
+.map-tl{position:absolute;top:10px;left:10px;background:rgba(255,255,255,0.85);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,0.7);border-radius:10px;padding:7px 11px;box-shadow:0 2px 10px rgba(0,0,0,0.1)}
+.map-tl-title{font-size:9px;font-weight:600;color:#1a1f36}
+.map-tl-sub{font-size:8px;color:#8892b0;margin-top:1px}
+.map-legend{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);background:rgba(255,255,255,0.85);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,0.7);border-radius:20px;padding:5px 12px;display:flex;gap:10px;font-size:8px;color:#4a5568;white-space:nowrap}
+.leg-dot{width:6px;height:6px;border-radius:50%;display:inline-block;margin-right:3px}
+.map-controls{position:absolute;top:10px;right:10px;background:rgba(255,255,255,0.85);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,0.7);border-radius:9px;padding:3px;display:flex;gap:2px}
+.mc{width:24px;height:24px;border-radius:6px;border:none;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;color:#4a5568}
+.mc:hover{background:rgba(26,107,255,0.1);color:#1a6bff}
+.map-pin{position:absolute;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,0.2);transform:translate(-50%,-50%)}
+.pulse-ring{position:absolute;border-radius:50%;border:2px solid;animation:pr 1.5s ease-out infinite}
+@keyframes pr{0%{transform:translate(-50%,-50%) scale(.8);opacity:.7}100%{transform:translate(-50%,-50%) scale(2);opacity:0}}
+
+/* RIGHT SIDEBAR */
+.right-sidebar{background:rgba(255,255,255,0.72);backdrop-filter:blur(20px);border-left:1px solid rgba(255,255,255,0.5);padding:14px 12px;display:flex;flex-direction:column;gap:10px;overflow-y:auto}
+.workflow-steps{display:flex;flex-direction:column;gap:0}
+.wf-step{display:flex;align-items:flex-start;gap:8px;padding:8px 0;position:relative}
+.wf-step:not(:last-child)::after{content:'';position:absolute;left:10px;top:28px;width:1px;height:calc(100% - 12px);background:rgba(26,107,255,0.15)}
+.wf-num{width:20px;height:20px;border-radius:50%;border:2px solid rgba(26,107,255,0.3);display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:600;color:rgba(26,107,255,0.6);flex-shrink:0;background:#fff}
+.wf-num.active{background:#1a6bff;border-color:#1a6bff;color:#fff;box-shadow:0 2px 8px rgba(26,107,255,0.4)}
+.wf-body{flex:1}
+.wf-title{font-size:11px;font-weight:500;color:#1a1f36}
+.wf-sub{font-size:9px;color:#8892b0;margin-top:1px}
+.stat-badge-row{display:flex;gap-6px;gap:6px}
+.stat-badge{flex:1;background:rgba(240,244,255,0.8);border-radius:8px;padding:8px;text-align:center}
+.sb-num{font-size:18px;font-weight:700;line-height:1}
+.sb-lbl{font-size:8px;color:#8892b0;margin-top:2px}
+</style>
+
+<div class="w">
+<canvas id="cv"></canvas>
+<div class="ui">
+
+<!-- TOP NAV — identical to dashboard -->
+<div class="topnav">
+  <div class="logo-wrap">
+    <div class="logo-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg></div>
+    <div><div class="logo-text">TrafficCoPilot</div><div class="logo-sub">Control Dashboard</div></div>
+  </div>
+  <div class="breadcrumb">
+    <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+    <span class="breadcrumb-active">New Incident</span>
+  </div>
+  <div class="topnav-right">
+    <div class="time-text">09:37 PM<br>Sat 21 Mar 2026</div>
+    <div class="bell-wrap"><button class="bell-btn"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></button><div class="bell-badge">3</div></div>
+    <div class="user-info">James Roy<div class="avatar">JR</div></div>
+  </div>
+</div>
+
+<!-- 3-COLUMN BODY — same as dashboard -->
+<div class="body">
+
+  <!-- LEFT SIDEBAR -->
+  <div class="left-sidebar">
+    <div class="sidebar-section">Incident Context</div>
+    <div class="glass-card">
+      <div class="field-row"><span class="field-key">City</span><span class="field-val">Ahmedabad</span></div>
+      <div class="field-row"><span class="field-key">Zone</span><span class="field-val">SG Highway Corridor</span></div>
+      <div class="field-row"><span class="field-key">Alert Level</span><span class="badge-amber">STANDBY</span></div>
+      <div class="field-row"><span class="field-key">AI Status</span><span class="badge-green">ONLINE</span></div>
+      <div class="field-row"><span class="field-key">Sensors</span><span class="field-val">4 / 6 active</span></div>
+    </div>
+    <div class="sidebar-section" style="margin-top:2px">System Stats</div>
+    <div class="stat-grid">
+      <div class="stat-mini"><div class="stat-mini-num" style="color:#1a6bff">94%</div><div class="stat-mini-lbl">AI Accuracy</div></div>
+      <div class="stat-mini"><div class="stat-mini-num" style="color:#16a34a">&lt;60s</div><div class="stat-mini-lbl">Response</div></div>
+      <div class="stat-mini"><div class="stat-mini-num" style="color:#d97706">247</div><div class="stat-mini-lbl">Today's Alerts</div></div>
+      <div class="stat-mini"><div class="stat-mini-num" style="color:#7c3aed">6</div><div class="stat-mini-lbl">Corridors</div></div>
+    </div>
+    <div class="glass-card" style="margin-top:2px">
+      <div class="sidebar-section" style="margin-bottom:8px">Last Incident</div>
+      <div class="field-row"><span class="field-key">Location</span><span class="field-val" style="font-size:10px">Vastrapur Lake</span></div>
+      <div class="field-row"><span class="field-key">Time</span><span class="field-val">2h 14m ago</span></div>
+      <div class="field-row"><span class="field-key">Status</span><span class="badge-green">Resolved</span></div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-label"><span>Coverage active</span><span style="color:#1a6bff;font-weight:500">78%</span></div>
+      <div class="progress-bar"><div class="progress-fill" style="width:78%;background:linear-gradient(90deg,#1a6bff,#6366f1)"></div></div>
+    </div>
+  </div>
+
+  <!-- CENTER — SATELLITE MAP WITH FLOATING CARD -->
+  <div class="center">
+    <div class="map-bg">
+      <div class="map-texture"></div>
+      <div class="map-road-h" style="top:42%;left:0;width:100%;height:6px"></div>
+      <div class="map-road-h" style="top:63%;left:0;width:100%;height:4px"></div>
+      <div class="map-road-v" style="left:45%;top:0;height:100%;width:6px"></div>
+      <div class="map-road-v" style="left:64%;top:0;height:100%;width:4px"></div>
+
+      <!-- Static dim map pins -->
+      <div class="map-pin" style="top:42%;left:52%;background:rgba(239,68,68,0.3);border-color:rgba(255,255,255,0.3)">
+        <div class="pulse-ring" style="border-color:rgba(239,68,68,0.4);width:24px;height:24px;top:50%;left:50%"></div>
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="rgba(239,68,68,0.7)" stroke-width="2.5"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+      </div>
+      <div class="map-pin" style="top:56%;left:34%;background:rgba(249,115,22,0.25);border-color:rgba(255,255,255,0.2)">
+        <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="rgba(249,115,22,0.6)" stroke-width="2.5"><circle cx="12" cy="12" r="10"/></svg>
+      </div>
+      <div class="map-pin" style="top:65%;left:60%;background:rgba(22,163,74,0.25);border-color:rgba(255,255,255,0.2)">
+        <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="rgba(22,163,74,0.6)" stroke-width="2.5"><circle cx="12" cy="12" r="10"/></svg>
+      </div>
+      <div class="map-pin" style="top:30%;left:40%;background:rgba(26,107,255,0.25);border-color:rgba(255,255,255,0.2)">
+        <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="rgba(26,107,255,0.6)" stroke-width="2"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/></svg>
+      </div>
+
+      <!-- FLOATING UPLOAD CARD — positioned on map -->
+      <div class="map-overlay-card">
+        <div class="card-header">
+          <div class="card-logo"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg></div>
+          <div class="card-title-wrap">
+            <div class="card-title">New Incident Report</div>
+            <div class="card-subtitle">Upload footage or enter details manually</div>
+          </div>
+          <div class="ai-pill"><div class="ai-pill-dot"></div>AI Ready</div>
+        </div>
+
+        <!-- UPLOAD SECTION -->
+        <div id="up-sec">
+          <div class="dz" id="dz" onclick="fakeFile()">
+            <div class="dzc tl"></div><div class="dzc tr"></div>
+            <div class="dzc bl"></div><div class="dzc br"></div>
+            <div class="dz-ico"><svg viewBox="0 0 24 24"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg></div>
+            <div class="dz-t">Drop CCTV footage here</div>
+            <div class="dz-s">Supports .mp4 .mov .avi — or click to browse</div>
+            <div class="fmt-row">
+              <span class="fmt" style="background:rgba(26,107,255,.08);border:1px solid rgba(26,107,255,.2);color:rgba(26,107,255,.7)">.MP4</span>
+              <span class="fmt" style="background:rgba(99,102,241,.08);border:1px solid rgba(99,102,241,.2);color:rgba(99,102,241,.7)">.MOV</span>
+              <span class="fmt" style="background:rgba(26,107,255,.08);border:1px solid rgba(26,107,255,.2);color:rgba(96,165,250,.7)">.AVI</span>
+            </div>
+          </div>
+          <button class="abtn off" id="abtn" disabled>
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            Analyze Footage
+          </button>
+          <div class="divider-row"><div class="div-line"></div><div class="div-t">or enter manually</div><div class="div-line"></div></div>
+          <div class="sev-grid">
+            <div class="sev active" style="border-color:#16a34a;background:rgba(22,163,74,.06)" onclick="setSev(this,'#16a34a')"><div class="sev-d" style="background:#16a34a"></div><div class="sev-n" style="color:#16a34a">MINOR</div><div class="sev-s">1-2 veh</div></div>
+            <div class="sev" onclick="setSev(this,'#d97706')"><div class="sev-d" style="background:#d97706"></div><div class="sev-n" style="color:#d97706">MODERATE</div><div class="sev-s">3-5 veh</div></div>
+            <div class="sev" onclick="setSev(this,'#dc2626')"><div class="sev-d" style="background:#dc2626"></div><div class="sev-n" style="color:#dc2626">MAJOR</div><div class="sev-s">5+ veh</div></div>
+            <div class="sev" onclick="setSev(this,'#7c3aed')"><div class="sev-d" style="background:#7c3aed"></div><div class="sev-n" style="color:#7c3aed">CRITICAL</div><div class="sev-s">Multi-lane</div></div>
+          </div>
+          <div class="inputs-row">
+            <div class="sel-wrap"><select class="sel"><option>Ahmedabad</option><option>Surat</option><option>Gandhinagar</option></select><div class="arr"><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></div></div>
+            <div class="inp-wrap"><div class="map-ico"><svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div><input placeholder="e.g. SG Highway"/></div>
+          </div>
+          <button class="proceed-btn" onclick="startLoad()">Proceed to Dashboard →</button>
+        </div>
+
+        <!-- LOADING SECTION -->
+        <div class="load-state" id="load-sec">
+          <div class="load-ring"></div>
+          <div class="load-title" id="lt">Analyzing footage...</div>
+          <div class="load-bar"><div class="load-fill" id="lf"></div></div>
+          <div style="width:100%;display:flex;flex-direction:column;gap:2px" id="ls">
+            <div class="load-step"><div class="ls-ico on"><div style="width:4px;height:4px;border-radius:50%;background:#1a6bff"></div></div><span style="color:rgba(26,31,54,.8);font-size:10px">Uploading footage...</span></div>
+            <div class="load-step"><div class="ls-ico"></div><span style="color:#8892b0;font-size:10px">Detecting location...</span></div>
+            <div class="load-step"><div class="ls-ico"></div><span style="color:#8892b0;font-size:10px">Analyzing severity...</span></div>
+            <div class="load-step"><div class="ls-ico"></div><span style="color:#8892b0;font-size:10px">Counting casualties...</span></div>
+            <div class="load-step"><div class="ls-ico"></div><span style="color:#8892b0;font-size:10px">Analysis complete</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MAP OVERLAYS -->
+      <div class="map-tl"><div class="map-tl-title">Ahmedabad City Command</div><div class="map-tl-sub">Awaiting incident report</div></div>
+      <div class="map-legend"><span><span class="leg-dot" style="background:#ef4444"></span>Incident</span><span><span class="leg-dot" style="background:#f97316"></span>Moderate</span><span><span class="leg-dot" style="background:#22c55e"></span>Safe</span></div>
+      <div class="map-controls"><button class="mc">+</button><button class="mc" style="font-size:16px;font-weight:300">−</button></div>
+    </div>
+  </div>
+
+  <!-- RIGHT SIDEBAR -->
+  <div class="right-sidebar">
+    <div class="sidebar-section">Workflow Steps</div>
+    <div class="workflow-steps">
+      <div class="wf-step"><div class="wf-num active">1</div><div class="wf-body"><div class="wf-title">Upload Footage</div><div class="wf-sub">CCTV or manual entry</div></div></div>
+      <div class="wf-step"><div class="wf-num">2</div><div class="wf-body"><div class="wf-title">AI Detection</div><div class="wf-sub">Location + severity</div></div></div>
+      <div class="wf-step"><div class="wf-num">3</div><div class="wf-body"><div class="wf-title">Map Pinpoint</div><div class="wf-sub">Incident on live map</div></div></div>
+      <div class="wf-step"><div class="wf-num">4</div><div class="wf-body"><div class="wf-title">Signal Retiming</div><div class="wf-sub">AI recommendations</div></div></div>
+      <div class="wf-step"><div class="wf-num">5</div><div class="wf-body"><div class="wf-title">Publish Alert</div><div class="wf-sub">WhatsApp · VMS · Radio</div></div></div>
+    </div>
+    <div class="sidebar-section" style="margin-top:4px">Performance</div>
+    <div class="stat-badge-row">
+      <div class="stat-badge"><div class="sb-num" style="color:#1a6bff">94%</div><div class="sb-lbl">AI Score</div></div>
+      <div class="stat-badge"><div class="sb-num" style="color:#16a34a">7m</div><div class="sb-lbl">Avg Response</div></div>
+    </div>
+    <div class="glass-card" style="margin-top:2px">
+      <div class="sidebar-section" style="margin-bottom:8px">Quick Tips</div>
+      <div style="font-size:9px;color:#8892b0;line-height:1.6">Upload footage for AI auto-detection. Or enter incident details manually and click Proceed. The AI will generate signal retiming, diversion routes, and alert drafts automatically.</div>
+    </div>
+  </div>
+</div>
+</div>
+</div>
+
+<script>
+const cv=document.getElementById('cv');
+const w=document.querySelector('.w');
+const ctx=cv.getContext('2d');
+let W,H,tick=0;
+const rs=()=>{W=cv.width=w.offsetWidth;H=cv.height=w.offsetHeight};rs();
+const rand=(a,b)=>Math.random()*(b-a)+a;
+const pts=[];
+for(let i=0;i<40;i++){const cs=[[26,107,255],[99,102,241],[96,165,250]];const c=cs[i%3];pts.push({x:rand(0,1),y:rand(0,1),vx:rand(-.0002,.0002),vy:rand(-.0003,.0003),r:rand(.5,1.5),a:rand(.05,.2),c,ph:rand(0,6.28)})}
+function frame(){
+  tick++;
+  ctx.clearRect(0,0,W,H);
+  pts.forEach(p=>{
+    p.ph+=.012;p.x+=p.vx;p.y+=p.vy;
+    if(p.x<0)p.x=1;if(p.x>1)p.x=0;if(p.y<0)p.y=1;if(p.y>1)p.y=0;
+    const a=p.a*(.7+Math.sin(p.ph)*.3);
+    ctx.fillStyle=`rgba(${p.c[0]},${p.c[1]},${p.c[2]},${a})`;
+    ctx.beginPath();ctx.arc(p.x*W,p.y*H,p.r,0,Math.PI*2);ctx.fill();
+  });
+  requestAnimationFrame(frame);
+}
+frame();
+
+function setSev(el,col){
+  document.querySelectorAll('.sev').forEach(e=>{e.classList.remove('active');e.style.borderColor='rgba(0,0,0,0.08)';e.style.background='rgba(240,244,255,0.5)'});
+  el.classList.add('active');el.style.borderColor=col;el.style.background=col.replace('#','rgba(').slice(0,-1)+', 0.06)';
+}
+let hasFile=false;
+function fakeFile(){
+  if(hasFile)return;hasFile=true;
+  const dz=document.getElementById('dz');
+  dz.innerHTML=`<div class="dzc tl"></div><div class="dzc tr"></div><div class="dzc bl"></div><div class="dzc br"></div>
+  <div style="display:flex;align-items:center;gap:10px;justify-content:center">
+    <div style="width:64px;height:40px;background:#1e293b;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1a6bff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 10l4.553-2.069A1 1 0 0121 8.87v6.26a1 1 0 01-1.447.9L15 14M3 8a2 2 0 012-2h10a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8z"/></svg>
+    </div>
+    <div style="text-align:left">
+      <div style="font-size:11px;font-weight:600;color:#1a1f36">cctv_sg_highway.mp4</div>
+      <div style="font-size:9px;color:#8892b0;margin-top:2px">24.6 MB · Ready to analyze</div>
+      <div style="display:flex;gap:3px;margin-top:4px">
+        <span style="font-size:8px;background:#dcfce7;border:1px solid #bbf7d0;border-radius:4px;padding:1px 5px;color:#16a34a;font-weight:600">VIDEO</span>
+        <span style="font-size:8px;background:#dbeafe;border:1px solid #bfdbfe;border-radius:4px;padding:1px 5px;color:#1d4ed8;font-weight:600">MP4</span>
+      </div>
+    </div>
+  </div>`;
+  const btn=document.getElementById('abtn');
+  btn.className='abtn on';btn.disabled=false;
+  btn.innerHTML='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>Analyze Footage<div class="shim"></div>';
+  btn.onclick=startLoad;
+}
+
+function startLoad(){
+  document.getElementById('up-sec').style.display='none';
+  const ls=document.getElementById('load-sec');ls.style.display='flex';
+  const steps=ls.querySelectorAll('.load-step');
+  const titles=["Uploading footage...","Detecting location...","Analyzing severity...","Counting casualties...","Analysis complete!"];
+  let si=0;
+  const iv=setInterval(()=>{
+    if(si>0){
+      const p=steps[si-1];p.querySelector('.ls-ico').classList.remove('on');p.querySelector('.ls-ico').classList.add('done');
+      p.querySelector('.ls-ico').innerHTML='<svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+      p.querySelector('span').style.color='rgba(22,163,74,.7)';
+    }
+    if(si<steps.length){steps[si].querySelector('.ls-ico').classList.add('on');steps[si].querySelector('span').style.color='rgba(26,31,54,.8)';document.getElementById('lt').textContent=titles[si];}
+    document.getElementById('lf').style.width=((si+1)/steps.length*100)+'%';
+    si++;if(si>steps.length)clearInterval(iv);
+  },800);
+}
+</script>
