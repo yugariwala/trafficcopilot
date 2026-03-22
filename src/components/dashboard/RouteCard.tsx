@@ -4,30 +4,51 @@ import { cn } from '@/lib/utils';
 import { Check } from 'lucide-react';
 
 interface RouteCardProps {
-  title: string;
-  via: string;
-  delta: string;
-  distance: string;
-  traffic: 'Low' | 'Medium' | 'High';
+  title?: string;
+  via?: string;
+  delta?: string;
+  distance?: string;
+  traffic?: 'Low' | 'Medium' | 'High' | 'low' | 'medium' | 'high';
   recommended?: boolean;
   reason?: string;
   isActive: boolean;
-  onActivate: () => void;
+  onActivate?: () => void;
+  onToggle?: () => void;
+  route?: any;
 }
 
 const trafficDot: Record<string, string> = {
   Low: '#00c97d',
   Medium: '#ffaa00',
   High: '#ff4444',
-  light: '#00c97d',
-  moderate: '#ffaa00',
-  heavy: '#ff4444',
+  low: '#00c97d',
+  medium: '#ffaa00',
+  high: '#ff4444',
 };
 
-export function RouteCard({ title, via, delta, distance, traffic, recommended, reason, isActive, onActivate }: RouteCardProps) {
+export function RouteCard({ 
+  title, 
+  via, 
+  delta, 
+  distance, 
+  traffic = 'Low', 
+  recommended, 
+  reason, 
+  isActive, 
+  onActivate,
+  onToggle,
+  route
+}: RouteCardProps) {
+  const displayTitle = title || route?.name;
+  const displayVia = via || route?.from;
+  const displayDelta = delta || route?.eta;
+  const displayDistance = distance || route?.distance;
+  const displayTraffic = (traffic || route?.congestion || 'Low') as string;
+  const handleToggle = onActivate || onToggle;
+
   return (
     <div
-      onClick={onActivate}
+      onClick={handleToggle}
       className={cn(
         'rounded-xl border p-2.5 mb-2 cursor-pointer transition-all duration-200',
         isActive
@@ -37,7 +58,7 @@ export function RouteCard({ title, via, delta, distance, traffic, recommended, r
     >
       <div className="flex items-center justify-between mb-1.5">
         <div className="flex items-center gap-1.5 flex-wrap">
-          <span className="text-[10px] font-semibold text-[#1a1f36]">{title}</span>
+          <span className="text-[10px] font-semibold text-[#1a1f36]">{displayTitle}</span>
           {recommended && (
             <span className="text-[8px] font-bold px-1.5 py-0.5 bg-green-100 text-green-700 rounded-full uppercase tracking-tight">
               Recommended
@@ -50,18 +71,18 @@ export function RouteCard({ title, via, delta, distance, traffic, recommended, r
           )}
         </div>
         <div className="flex items-center gap-1 shrink-0">
-          <div className="w-2 h-2 rounded-full" style={{ background: trafficDot[traffic] }} />
-          <span className="text-[8px] text-[#8892b0] font-medium">{traffic}</span>
+          <div className="w-2 h-2 rounded-full" style={{ background: trafficDot[displayTraffic] || trafficDot['Low'] }} />
+          <span className="text-[8px] text-[#8892b0] font-medium">{displayTraffic}</span>
         </div>
       </div>
 
-      <p className="text-[9px] text-[#8892b0] mb-1 italic leading-relaxed">Via {via}</p>
+      <p className="text-[9px] text-[#8892b0] mb-1 italic leading-relaxed">Via {displayVia}</p>
       {reason && <p className="text-[9px] text-[#71717a] mb-2 leading-relaxed">{reason}</p>}
 
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <span className={cn('text-[9px] font-semibold', isActive ? 'text-[#00c97d]' : 'text-[#ff4444]')}>{delta}</span>
-          <span className="text-[9px] text-[#8892b0]">{distance}</span>
+          <span className={cn('text-[9px] font-semibold', isActive ? 'text-[#00c97d]' : 'text-[#ff4444]')}>{displayDelta}</span>
+          <span className="text-[9px] text-[#8892b0]">{displayDistance}</span>
         </div>
         <button
           className={cn(
